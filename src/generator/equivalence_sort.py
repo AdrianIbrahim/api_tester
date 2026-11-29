@@ -26,18 +26,22 @@ def generate_integer_classes(parameter):
                 response.append({"value": x,"valid": True,"class":"valid_representative"})
                 response.append({"value": y,"valid": False,"class":"invalid_representative"})
                 response.append({"value": z,"valid": False,"class":"invalid_representative"})
+                response.append({"value": parameter.get("minimum"),"valid": True,"class":"valid_representative"})
+                response.append({"value": parameter.get("maximum"),"valid": True,"class":"valid_representative"})
                 #only min
         elif "minimum" in parameter and "maximum" not in parameter:
                     x = parameter.get("minimum") + 1
                     y = parameter.get("minimum") - 1
                     response.append({"value": x,"valid": True,"class":"valid_representative"})
                     response.append({"value": y,"valid": False,"class":"invalid_representative"})
+                    response.append({"value": parameter.get("minimum"),"valid": True,"class":"valid_representative"})
                     #only max
         elif "minimum" not in parameter and "maximum" in parameter:
                     x = parameter.get("maximum") - 1
                     z = parameter.get("maximum") + 1
                     response.append({"value": x,"valid": True,"class":"valid_representative"})
                     response.append({"value": z,"valid": False,"class":"invalid_representative"})
+                    response.append({"value": parameter.get("maximum"),"valid": True,"class":"valid_representative"})
         else:
                     response.append({"value": 5,"valid": True,"class":"valid_representative"})
         return response
@@ -64,12 +68,11 @@ def generate_string_classes(parameter):
                        response.append({"value": x,"valid": True,"class":"valid_representative"})
                        response.append({"value": y,"valid": False,"class":"invalid_representative"})
                        response.append({"value": z,"valid": False,"class":"invalid_representative"})
+                       response.append({"value": "a" * parameter.get("minLength"),"valid": True,"class":"valid_representative"})
+                       response.append({"value": "a" * parameter.get("maxLength"),"valid": True,"class":"valid_representative"})
                        #only min
         elif "minLength" in parameter and "maxLength" not in parameter:
-                           if parameter.get("minLength") == 0:
-                               response.append({"value": "","valid": True,"class":"valid_representative"})
-                               response.append({"value": "a","valid": True,"class":"valid_representative"})
-                           else:
+
                                x = "a" * (parameter.get("minLength") + 1)
                                y = "a" * (parameter.get("minLength") - 1)
                                response.append({"value": y,"valid": False,"class":"invalid_representative"})
@@ -82,6 +85,8 @@ def generate_string_classes(parameter):
                            else:      
                              z = "a" * (parameter.get("maxLength") + 1)
                              x = "a" *(parameter.get("maxLength") - 1)
+                             y = "a" * (parameter.get("maxLength") // 2)
+                             response.append({"value": y,"valid": True,"class":"valid_representative"})
                              response.append({"value": x,"valid": True,"class":"valid_representative"})
                              response.append({"value": z,"valid": False,"class":"invalid_representative"})
         else:

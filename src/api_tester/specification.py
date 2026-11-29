@@ -1,10 +1,19 @@
-from pathlib import Path
-import yaml
 
-def load_yaml_file(file_path: str) -> dict:
-    path = Path(file_path)
-    if not path.exists():
-        raise FileNotFoundError(f"File not found: {file_path}")
-    with path.open("r", encoding="utf-8") as file:
-        data = yaml.safe_load(file)
-    return data
+import json
+import yaml
+from pathlib import Path
+
+
+def load_specification(file_path):
+    file_path = Path(file_path)
+
+    with open(file_path, "r", encoding="utf-8") as file:
+
+        if file_path.suffix.lower() in [".yaml", ".yml"]:
+            return yaml.safe_load(file)
+
+        elif file_path.suffix.lower() == ".json":
+            return json.load(file)
+
+        else:
+            raise ValueError("Unsupported file format")

@@ -1,7 +1,7 @@
 openapi: 3.0.3
-
 info:
-  title: Test API
+  title: User API
+  description: API for managing users
   version: 1.0.0
 
 servers:
@@ -10,28 +10,55 @@ servers:
 paths:
   /users:
     get:
-      summary: Vrátí seznam uživatelů
+      summary: Get all users
       responses:
         "200":
-          description: Seznam uživatelů
+          description: List of users
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  type: object
-                  required:
-                    - id
-                    - name
-                  properties:
-                    id:
-                      type: integer
-                    name:
-                      type: string
+                  $ref: "#/components/schemas/User"
+
+    post:
+      summary: Create a user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewUser"
+      responses:
+        "201":
+          description: User created
+        "400":
+          description: Invalid input
 
   /users/{id}:
     get:
-      summary: Vrátí konkrétního uživatele
+      summary: Get a user by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 1000
+      responses:
+        "200":
+          description: User found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+                  
+        "404":
+          description: User not found
+
+    delete:
+      summary: Delete a user
       parameters:
         - name: id
           in: path
@@ -40,19 +67,48 @@ paths:
             type: integer
             minimum: 1
       responses:
-        "200":
-          description: Uživatel nalezen
-          content:
-            application/json:
-              schema:
-                type: object
-                required:
-                  - id
-                  - name
-                properties:
-                  id:
-                    type: integer
-                  name:
-                    type: string
+        "204":
+          description: User deleted
         "404":
-          description: Uživatel nenalezen
+          description: User not found
+
+components:
+  schemas:
+    User:
+      type: object
+      required:
+        - id
+        - name
+        - age
+        - active
+      properties:
+        id:
+          type: integer
+          minimum: 1
+        name:
+          type: string
+          minLength: 2
+          maxLength: 30
+        age:
+          type: integer
+          minimum: 18
+          maximum: 100
+        active:
+          type: boolean
+
+    NewUser:
+      type: object
+      required:
+        - name
+        - age
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 30
+        age:
+          type: integer
+          minimum: 18
+          maximum: 100
+        active:
+          type: boolean
