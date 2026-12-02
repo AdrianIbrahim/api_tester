@@ -100,6 +100,10 @@ def info_structured_validator(specification: dict) -> list:
 def resolve_reference(specification, reference):
     attributes = reference.lstrip("#/").split("/")
     index = 0
+    
+    if not isinstance(reference,str):
+        return False
+    
     def traverse(spec, index):
           if index == len(attributes):
                   return True
@@ -130,6 +134,7 @@ def find_references(specification):
             references.extend(find_references(item))
 
     return references
+
 def validate_references(references, specification) -> list:
     errors = []
     for ref in references:
@@ -137,7 +142,7 @@ def validate_references(references, specification) -> list:
             errors.append(f"Reference '{ref}' could not be resolved")
     return errors
 
-def http_methods_validator(specification):
+def http_method_validator(specification):
     errors = []
     http_methods = {
     "get", "post", "put", "delete",
