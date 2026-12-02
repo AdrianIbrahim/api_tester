@@ -186,4 +186,4 @@ def operations_structured_validator(specification):
                 )
                 continue
 
-    return errors
+    return errors 
