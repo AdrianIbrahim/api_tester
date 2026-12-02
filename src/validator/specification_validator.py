@@ -19,6 +19,7 @@ def validate_specification(specification: dict) -> list:
     errors.extend(info_structured_validator(specification))
     errors.extend(validate_references(find_references(specification),specification))
     errors.extend(http_method_validator(specification))
+    errors.extend(operations_structured_validator(specification))
     return errors
 
 def required_structured_validator(specification: dict) -> list:
@@ -67,7 +68,12 @@ def optional_structured_validator(specification: dict) -> list:
 
 def paths_structured_validator(specification: dict) -> list:
     errors = []
-    for path, path_data in specification.get("paths",{}).items():
+    paths = specification.get("paths", {})
+
+    if not isinstance(paths, dict):
+        errors.append("Field 'paths' must be a dictionary")
+        return errors
+    for path, path_data in paths.items():
         if not isinstance(path, str):
             errors.append(f"Path '{path}' must be a string")
         elif not path.startswith("/") :
@@ -87,7 +93,11 @@ def info_structured_validator(specification: dict) -> list:
     "license": dict,
     "summary": str
 }
-    for field in specification.get("info", {}):
+    info = specification.get("info", {})
+
+    if not isinstance(info, dict):
+     return errors
+    for field in info:
         if field not in allowed_fields and not field.startswith("x-"):
             errors.append(f"Field 'info.{field}' is not allowed")
         elif field in allowed_fields and not isinstance(specification["info"][field], allowed_fields[field]):
@@ -98,12 +108,14 @@ def info_structured_validator(specification: dict) -> list:
     return errors
 
 def resolve_reference(specification, reference):
-    attributes = reference.lstrip("#/").split("/")
     index = 0
     
     if not isinstance(reference,str):
         return False
-    
+    if not reference.startswith("#/"):
+        return False
+    attributes = reference.lstrip("#/").split("/")
+
     def traverse(spec, index):
           if index == len(attributes):
                   return True
@@ -152,8 +164,12 @@ def http_method_validator(specification):
         "$ref", "summary", "description",
         "servers", "parameters"
     }
+    paths = specification.get("paths", {})
 
-    for path, path_data in specification.get("paths",{}).items():
+    if not isinstance(paths, dict):
+          errors.append("Field 'paths' must be a dictionary")
+          return errors
+    for path, path_data in paths.items():
         if not isinstance(path_data, dict):
             continue
         for field in path_data:
@@ -174,9 +190,13 @@ def operations_structured_validator(specification):
         "get", "post", "put", "delete",
         "options", "head", "patch", "trace"
     }
+    paths = specification.get("paths", {})
+    
+    if not isinstance(paths, dict):
+         errors.append("Field 'paths' must be a dictionary")
+         return errors
 
-    for path, path_data in specification.get("paths", {}).items():
-
+    for path, path_data in paths.items():
         if not isinstance(path_data, dict):
             continue
 
@@ -190,5 +210,31 @@ def operations_structured_validator(specification):
                     f"Operation '{method}' in path '{path}' must be a dictionary"
                 )
                 continue
+            if "responses" not in operation:
+                errors.append(...)
+                continue
+
+            if not isinstance(operation["responses"], dict):
+                errors.append(...)
+                continue
+
+            if not operation["responses"]:
+                errors.append(...)
+                continue
+            for status_code, response in operation["responses"].items():
+                if not isinstance(response, dict):
+                    errors.append(
+                        f"Response '{status_code}' in operation '{method}' in path '{path}' must be a dictionary"
+                    )
+                    continue
+
+                if "description" not in response:
+                    errors.append(
+                        f"Response '{status_code}' in operation '{method}' in path '{path}' is missing required field 'description'"
+                    )
+                elif not isinstance(response["description"], str):
+                    errors.append(
+                        f"Description of response '{status_code}' must be a string"
+                    )
 
     return errors 
