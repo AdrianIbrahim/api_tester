@@ -323,7 +323,7 @@ def schemas_structured_validator(schema):
             errors.append(f"Schema field '{field}' is not allowed or has an invalid type")
 
     for required_field in required_fields:
-        if property_fields == [] and required_field not in property_fields:
+        if property_fields and required_field not in property_fields:
             errors.append(
                 f"Required field '{required_field}' is not defined in properties"
             )
@@ -354,8 +354,9 @@ def components_structured_validator(specification):
         elif not isinstance(value, optional_fields[field]):
             errors.append(f"Field 'components.{field}' must be of type {optional_fields[field].__name__}")   
         elif field == "schemas":
-            errors.extend(schemas_structured_validator(value))
-
+            for schema_name, schema_value in value.items():
+                if not isinstance(schema_name, str):
+                  errors.extend(schemas_structured_validator(schema_value))
     return errors
 
 def parameters_structured_validator(specification):
@@ -515,11 +516,11 @@ def headers_structured_validator(specification):
     if specification.get("components") is None or specification["components"].get("headers") is None:
         return errors
     headers = specification.get("components", {}).get("headers", {})
+    if not isinstance(headers, dict):
+                errors.append("Field 'components.headers' must be a dictionary")
+                return errors
     for header, val in headers.items():
-        if not isinstance(headers, dict):
-            errors.append("Field 'components.headers' must be a dictionary")
-            return errors
-        elif not isinstance(header, str):
+        if not isinstance(header, str):
             errors.append(f"Header '{header}' must be a string")
             continue
         elif not isinstance(val, dict):
