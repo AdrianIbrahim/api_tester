@@ -1,0 +1,16 @@
+openapi: 3.0.3
+
+info:
+  title: User API
+  version: 1.0.0
+
+paths: {}
+
+components:
+  parameters:
+    UserId:
+      name: id
+      in: body
+      required: true
+      schema:
+        type: integer

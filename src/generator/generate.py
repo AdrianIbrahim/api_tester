@@ -16,9 +16,9 @@ class Tests:
 
         if isinstance(data, dict):
             for key,value in data.items():
-                if key == "parameters" and isintance(value,list):
+                if key == "parameters" and isinstance(value,list):
                     parameters.extend(value)
-                parameters.extend(Test)
+                parameters.extend(Tests.find_parameters(value))
 
         return parameters
     

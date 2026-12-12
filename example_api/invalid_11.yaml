@@ -1,0 +1,13 @@
+openapi: 3.0.3
+
+info:
+  title: User API
+  version: 1.0.0
+
+paths: {}
+
+components:
+  examples:
+    UserExample:
+      summary: Example user
+      description: Example description
