@@ -39,3 +39,23 @@ class Tests:
                 parameters.extend(Tests.find_parameters(item))
 
         return parameters
+    @staticmethod
+    def extract_endpoints(specification):
+        endpoints = {}
+
+        for path, path_data in specification.get("paths", {}).items():
+
+            for method, operation in path_data.items():
+
+                if method.lower() not in (
+                    "get", "post", "put", "patch", "delete"
+                ):
+                    continue
+
+                parameters = path_data.get("parameters", []) + operation.get("parameters", [])
+
+                endpoints[(method.upper(), path)] = {
+                    "parameters": parameters
+                }
+
+        return endpoints
