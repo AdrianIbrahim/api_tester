@@ -1,3 +1,4 @@
+
 from generate import Tests
 from equivalence_sort import generate_classes
 def pairwise(endpoint):
@@ -5,10 +6,9 @@ def pairwise(endpoint):
     Generate all pairwise combinations of the given elements.
 
     Args:
-        endpoint (dict): A dictionary of endpoints to generate pairwise combinations from.
+        endpoint (dict): A dictionary of endpoints and methods(GET,POST,PUT,DELETE) to generate pairwise combinations from.
 
     Returns:
-        list: A list of tuples, each containing a pairwise combination of elements.
         It should generate all relevant pairwise combinations of the elements in the input dictionary.
         
     """
@@ -16,16 +16,19 @@ def pairwise(endpoint):
         raise ValueError("Input must be a dictionary.")
     endpoints = Tests.extract_endpoints(endpoint)
     tests = {}
-    for path, path_data in endpoints.items():
-        for method, operation in path_data.items():
+    for path_method, operation in endpoints.items():
+        parameters = operation.get("parameters", [])
 
-            tests[(method, path)] = {}
-
-            for parameter in operation.get("parameters", []):
+        tests[(path_method)] = {}
+        if len(parameters) == 0:
+                continue
+        for parameter in operation.get("parameters", []):
                 name = parameter.get("name")
                 schema = parameter.get("schema")
-                tests[(method, path)][name] = generate_classes(schema)
+                tests[(path_method)][name] = generate_classes(schema)
 
+    generated_pairs = generate_pairs(tests)
+    return generated_pairs
    
 def generate_pairs(tests):
     if not isinstance(tests, dict):
